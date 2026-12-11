@@ -1,0 +1,32 @@
+---
+import MainLayout from "../../../layouts/MainLayout.astro";
+import HeroSection from "../../../components/HeroSection.astro";
+import GtkReleases from "../../../components/GtkReleases.astro";
+---
+
+<style is:global>
+	:root {
+		--primary-color: #00ffff;
+	}
+
+	.dark {
+		--primary-color: #40bfbf;
+	}
+</style>
+
+<MainLayout
+	title="Release History"
+	description="The release history of MeshMC for GTK, straight from GNOME GitLab."
+>
+	<HeroSection slot="app-header" title="Release history" />
+
+	<section>
+		<GtkReleases mode="history" />
+		<p class="mt-8">
+			You can also browse all releases directly on
+			<a href="https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/releases"
+				>GNOME GitLab</a
+			>.
+		</p>
+	</section>
+</MainLayout>

@@ -1,0 +1,42 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import HeroSection from "../../components/HeroSection.astro";
+import GtkReleases from "../../components/GtkReleases.astro";
+import Button from "../../components/ui/Button.astro";
+---
+
+<style is:global>
+	:root {
+		--primary-color: #00ffff;
+	}
+
+	.dark {
+		--primary-color: #40bfbf;
+	}
+</style>
+
+<MainLayout
+	title="Download"
+	description="Download MeshMC for GTK — releases are published on GNOME GitLab."
+>
+	<HeroSection slot="app-header" title="Download" />
+
+	<section>
+		<p>
+			Releases are published on GNOME GitLab — the latest one is shown below,
+			and the list always reflects it.
+		</p>
+		<GtkReleases mode="download" />
+		<div class="not-prose flex flex-wrap gap-3 mt-8">
+			<Button href="/gtk/download/history" variant="secondary">
+				Release history
+			</Button>
+			<Button
+				href="https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/releases"
+				variant="accent"
+			>
+				All releases on GNOME GitLab
+			</Button>
+		</div>
+	</section>
+</MainLayout>

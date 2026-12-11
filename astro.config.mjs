@@ -18,6 +18,8 @@ export default defineConfig({
 	},
 
 	redirects: {
+		// the GTK edition lives on the main site now
+		"/gtk": "/",
 		"/discord": "https://discord.gg/PMxPTqwEwj",
 		"/github": "https://github.com/Project-Tick/MeshMC",
 		"/patreon": "https://twitter.com/MeshMC",

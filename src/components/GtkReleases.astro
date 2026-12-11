@@ -1,0 +1,237 @@
+---
+interface Props {
+	/**
+	 * "download" shows the latest release prominently, "history" shows
+	 * the full list paginated five releases at a time
+	 */
+	mode?: "download" | "history";
+}
+
+const { mode = "download" } = Astro.props;
+---
+
+<!--
+	Client-side release list for the GTK edition, pulling straight from
+	GNOME GitLab so new releases show up without rebuilding the site.
+	Only releases with downloadable assets are listed — older tags without
+	any are Qt edition mirrors that belong on the Qt download pages.
+-->
+<div id="gtk-releases" data-mode={mode} class="not-prose flex flex-col gap-4">
+	<p id="gtk-releases-status" role="status" class="text-sm">
+		Loading releases…
+	</p>
+</div>
+
+{
+	mode === "history" && (
+		<nav
+			aria-label="Release history pages"
+			class="not-prose mt-6 flex flex-wrap items-center gap-3"
+		>
+			<button
+				id="releases-prev"
+				type="button"
+				class="btn disabled:opacity-40 disabled:cursor-not-allowed"
+				disabled
+			>
+				Previous
+			</button>
+			<span id="releases-page" class="text-sm" />
+			<button
+				id="releases-next"
+				type="button"
+				class="btn disabled:opacity-40 disabled:cursor-not-allowed"
+				disabled
+			>
+				Next
+			</button>
+		</nav>
+	)
+}
+
+<noscript>
+	<p>
+		The release list needs JavaScript. You can browse the releases directly on
+		<a href="https://gitlab.gnome.org/msduman/MeshMC/-/releases">GNOME GitLab</a
+		>.
+	</p>
+</noscript>
+
+<script>
+	const API_URL =
+		"https://gitlab.gnome.org/api/v4/projects/41781/releases?per_page=20";
+	const REPO_WEB_URL = "https://gitlab.gnome.org/msduman/MeshMC";
+	const PER_PAGE = 5;
+
+	interface ReleaseLink {
+		name: string;
+		direct_asset_url: string;
+	}
+
+	interface Release {
+		tag_name: string;
+		name?: string;
+		released_at: string;
+		description?: string;
+		assets: { links?: ReleaseLink[] };
+	}
+
+	const container = document.querySelector<HTMLElement>("#gtk-releases");
+	const status = document.querySelector<HTMLParagraphElement>(
+		"#gtk-releases-status",
+	);
+	const mode = container?.dataset.mode ?? "download";
+
+	const previous = document.querySelector<HTMLButtonElement>("#releases-prev");
+	const next = document.querySelector<HTMLButtonElement>("#releases-next");
+	const pageLabel = document.querySelector<HTMLSpanElement>("#releases-page");
+
+	let releases: Release[] = [];
+	let currentPage = 1;
+
+	const anchor = (text: string, href: string) => {
+		const a = document.createElement("a");
+		a.textContent = text;
+		a.href = href;
+		return a;
+	};
+
+	const formatDate = (iso: string) =>
+		new Date(iso).toLocaleDateString("en-US", {
+			year: "numeric",
+			month: "long",
+			day: "numeric",
+		});
+
+	function renderRelease(release: Release, featured: boolean) {
+		const article = document.createElement("article");
+		article.className = featured
+			? "rounded-[7px] bg-black/5 dark:bg-white/10 p-6 sm:p-8 flex flex-col gap-4"
+			: "rounded-[7px] bg-black/5 dark:bg-white/10 p-4 sm:p-6 flex flex-col gap-3";
+
+		const heading = document.createElement(featured ? "h2" : "h3");
+		heading.className = featured ? "m-0 text-3xl" : "m-0";
+		heading.textContent = release.name || release.tag_name;
+		article.append(heading);
+
+		const meta = document.createElement("p");
+		meta.className =
+			"m-0 text-sm text-black/60 dark:text-white/60 flex flex-wrap gap-2 items-center";
+		const time = document.createElement("time");
+		time.dateTime = release.released_at;
+		time.textContent = formatDate(release.released_at);
+		meta.append(time, "·");
+		const viewLink = anchor(
+			"View on GNOME GitLab",
+			`${REPO_WEB_URL}/-/releases/${encodeURIComponent(release.tag_name)}`,
+		);
+		viewLink.className = "text-link underline";
+		meta.append(viewLink);
+		article.append(meta);
+
+		const links = release.assets.links ?? [];
+		const downloads = links.filter((l) => !l.name.endsWith(".sha256sum"));
+		const checksums = links.filter((l) => l.name.endsWith(".sha256sum"));
+
+		const buttons = document.createElement("div");
+		buttons.className = "flex flex-wrap gap-2";
+		for (const [i, asset] of downloads.entries()) {
+			const a = anchor(asset.name, asset.direct_asset_url);
+			a.className = i === 0 ? "btn suggested" : "btn";
+			buttons.append(a);
+		}
+		if (buttons.childElementCount) article.append(buttons);
+
+		if (checksums.length) {
+			const shaRow = document.createElement("p");
+			shaRow.className = "m-0 text-sm";
+			for (const [i, sha] of checksums.entries()) {
+				if (i > 0) shaRow.append(", ");
+				const a = anchor("checksum", sha.direct_asset_url);
+				a.className = "text-link underline";
+				shaRow.append(a);
+			}
+			article.append(shaRow);
+		}
+
+		if (release.description) {
+			const description = document.createElement("p");
+			description.className = "m-0 text-sm whitespace-pre-line";
+			description.textContent = release.description;
+			article.append(description);
+		}
+
+		return article;
+	}
+
+	function showPage(page: number) {
+		if (!container) return;
+
+		for (const child of [...container.children]) {
+			if (child !== status) child.remove();
+		}
+
+		const pages = Math.max(1, Math.ceil(releases.length / PER_PAGE));
+		currentPage = Math.min(Math.max(1, page), pages);
+
+		const slice = releases.slice(
+			(currentPage - 1) * PER_PAGE,
+			currentPage * PER_PAGE,
+		);
+		for (const release of slice)
+			container.append(renderRelease(release, false));
+
+		if (pageLabel) pageLabel.textContent = `Page ${currentPage} of ${pages}`;
+		if (previous) previous.disabled = currentPage <= 1;
+		if (next) next.disabled = currentPage >= pages;
+	}
+
+	function pageFromUrl() {
+		const page = Number(new URLSearchParams(location.search).get("page"));
+		return Number.isSafeInteger(page) && page > 0 ? page : 1;
+	}
+
+	function navigate(page: number) {
+		const url = new URL(location.href);
+		if (page === 1) url.searchParams.delete("page");
+		else url.searchParams.set("page", String(page));
+		history.pushState(null, "", url);
+		showPage(page);
+	}
+
+	if (mode === "history") {
+		previous?.addEventListener("click", () => navigate(currentPage - 1));
+		next?.addEventListener("click", () => navigate(currentPage + 1));
+		window.addEventListener("popstate", () => showPage(pageFromUrl()));
+	}
+
+	async function load() {
+		try {
+			const response = await fetch(API_URL);
+			if (!response.ok) throw new Error(`GitLab returned ${response.status}`);
+
+			const all: Release[] = await response.json();
+			releases = all.filter((r) => (r.assets.links ?? []).length > 0);
+
+			if (!releases.length) {
+				if (status) status.textContent = "No downloadable releases yet.";
+				return;
+			}
+
+			if (mode === "download") {
+				status?.remove();
+				container?.append(renderRelease(releases[0], true));
+			} else {
+				showPage(pageFromUrl());
+				status?.remove();
+			}
+		} catch {
+			if (status) {
+				status.textContent =
+					"Could not load releases from GNOME GitLab. Try again later or browse them directly on GNOME GitLab.";
+			}
+		}
+	}
+
+	void load();
+</script>

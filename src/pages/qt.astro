@@ -1,0 +1,280 @@
+---
+import { Picture } from "astro:assets";
+import MainLayout from "../layouts/MainLayout.astro";
+import HeroSection from "../components/HeroSection.astro";
+import Button from "../components/ui/Button.astro";
+
+import linuxLight from "../assets/screenshots/landing/linux_light.png";
+import linuxDark from "../assets/screenshots/landing/linux_dark.png";
+import macosLight from "../assets/screenshots/landing/macos_light.png";
+import macosDark from "../assets/screenshots/landing/macos_dark.png";
+import windowsLight from "../assets/screenshots/landing/windows_light.png";
+import windowsDark from "../assets/screenshots/landing/windows_dark.png";
+import packInstallLight from "../assets/screenshots/landing/pack-install_light.png";
+import packInstallDark from "../assets/screenshots/landing/pack-install_dark.png";
+import packUpdateLight from "../assets/screenshots/landing/pack-update_light.png";
+import packUpdateDark from "../assets/screenshots/landing/pack-update_dark.png";
+import modInstallLight from "../assets/screenshots/landing/mod-install_light.png";
+import modInstallDark from "../assets/screenshots/landing/mod-install_dark.png";
+import modUpdateLight from "../assets/screenshots/landing/mod-update_light.png";
+import modUpdateDark from "../assets/screenshots/landing/mod-update_dark.png";
+import instanceSettingsLight from "../assets/screenshots/landing/instance-settings_light.png";
+import instanceSettingsDark from "../assets/screenshots/landing/instance-settings_dark.png";
+import themesDark from "../assets/screenshots/landing/themes_dark.png";
+
+const KEYWORDS = [
+	"Qt",
+	"Qt5",
+	"Qt6",
+	"Minecraft",
+	"Launcher",
+	"Modpacks",
+	"Modrinth",
+	"CurseForge",
+	"Free Software",
+];
+---
+
+<!-- MeshMC classic pink (the default primary color) for the Qt edition -->
+<MainLayout
+	title="Qt"
+	description="MeshMC Qt — the original Qt edition of the MeshMC launcher, recommended on KDE Plasma, LXQt, Windows and macOS."
+>
+	<HeroSection slot="app-header" title="MeshMC Qt" />
+
+	<!-- apps.gnome.org app summary -->
+	<section class="max-w-[690px]">
+		<h3 class="font-normal">The original Qt edition of MeshMC.</h3>
+		<p>
+			The Qt edition is the long-established version of the launcher, supporting
+			both Qt5 and Qt6 — the version compiled with Qt6 is recommended. It
+			manages multiple instances, accounts and mods, and installs modpacks and
+			individual mods from CurseForge and Modrinth.
+		</p>
+		<p>
+			It is the recommended edition on KDE Plasma, LXQt and Windows, and it is
+			also available on macOS, where both editions are supported.
+		</p>
+		<div class="not-prose flex flex-wrap gap-3 mt-6">
+			<Button href="/download" variant="primary" size="lg">Download</Button>
+			<Button href="/" variant="secondary" size="lg">MeshMC for GTK</Button>
+		</div>
+	</section>
+
+	<section>
+		<h2>Explore the interface</h2>
+		<div class="not-prose max-w-3xl mx-auto">
+			<!-- linux image is enabled by default for visitors without javascript, macos/windows are enabled with javascript -->
+			<div class="rounded-xl overflow-hidden shadow-lg bg-tile-hover">
+				<Picture
+					src={linuxLight}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{ id: "hero-linux", class: "dark:hidden" }}
+				/>
+				<Picture
+					src={linuxDark}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{
+						id: "hero-linux_dark",
+						class: "hidden dark:block",
+					}}
+				/>
+				<Picture
+					src={macosLight}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{ id: "hero-macos", class: "hidden dark:hidden" }}
+				/>
+				<Picture
+					src={macosDark}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{ id: "hero-macos_dark", class: "hidden" }}
+				/>
+				<Picture
+					src={windowsLight}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{
+						id: "hero-windows",
+						class: "hidden dark:hidden",
+					}}
+				/>
+				<Picture
+					src={windowsDark}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{ id: "hero-windows_dark", class: "hidden" }}
+				/>
+			</div>
+		</div>
+	</section>
+
+	<!-- alternating text and image sections -->
+	<div class="flex flex-col gap-12">
+		<section class="grid gap-6 md:grid-cols-2 md:gap-12 items-center">
+			<div class="text-center md:text-start md:order-2">
+				<h2>Instance Management</h2>
+				<p class="max-w-prose mx-auto md:mx-0">
+					MeshMC allows you to create and manage multiple instances of
+					Minecraft, each with its own settings, mods, and configurations. This
+					means you can easily switch between different setups without any
+					issues.
+				</p>
+			</div>
+			<div class="not-prose rounded-xl overflow-hidden shadow-lg md:order-1">
+				<Picture
+					src={instanceSettingsLight}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing the instance management user-interface"
+					pictureAttributes={{ class: "dark:hidden" }}
+				/>
+				<Picture
+					src={instanceSettingsDark}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing the instance management user-interface"
+					pictureAttributes={{ class: "hidden dark:block" }}
+				/>
+			</div>
+		</section>
+
+		<section class="grid gap-6 md:grid-cols-2 md:gap-12 items-center">
+			<div class="text-center md:text-start">
+				<h2>Lightweight and Customizable</h2>
+				<p class="max-w-prose mx-auto md:mx-0">
+					You don't need an embedded web browser as a game launcher. MeshMC is
+					built with the Qt toolkit, requiring very few system resources to run.
+					It also lets you customize the menu and supports custom themes.
+				</p>
+			</div>
+			<div class="not-prose rounded-xl overflow-hidden shadow-lg">
+				<Picture
+					src={themesDark}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing a themed user-interface"
+				/>
+			</div>
+		</section>
+
+		<section class="grid gap-6 md:grid-cols-2 md:gap-12 items-center">
+			<div class="text-center md:text-start md:order-2">
+				<h2>Modpack Management</h2>
+				<p class="max-w-prose mx-auto md:mx-0">
+					MeshMC makes it easier to install and launch modpacks, while keeping
+					them clean. You no longer need to manually install and update modpacks
+					as MeshMC can do this for you.
+				</p>
+			</div>
+			<div class="not-prose grid grid-cols-2 gap-4 md:order-1">
+				<div class="rounded-xl overflow-hidden shadow-lg">
+					<Picture
+						src={packInstallLight}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the modpack installation user-interface"
+						pictureAttributes={{ class: "dark:hidden" }}
+					/>
+					<Picture
+						src={packInstallDark}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the modpack installation user-interface"
+						pictureAttributes={{ class: "hidden dark:block" }}
+					/>
+				</div>
+				<div class="rounded-xl overflow-hidden shadow-lg">
+					<Picture
+						src={packUpdateLight}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the modpack updating user-interface"
+						pictureAttributes={{ class: "dark:hidden" }}
+					/>
+					<Picture
+						src={packUpdateDark}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the modpack updating user-interface"
+						pictureAttributes={{ class: "hidden dark:block" }}
+					/>
+				</div>
+			</div>
+		</section>
+
+		<section class="grid gap-6 md:grid-cols-2 md:gap-12 items-center">
+			<div class="text-center md:text-start">
+				<h2>Mod Management</h2>
+				<p class="max-w-prose mx-auto md:mx-0">
+					Sick of constantly finding and re-adding that one mod you need? MeshMC
+					Launcher interfaces directly with Modrinth and CurseForge, allowing
+					you to update or install individual mods easily.
+				</p>
+			</div>
+			<div class="not-prose grid grid-cols-2 gap-4">
+				<div class="rounded-xl overflow-hidden shadow-lg">
+					<Picture
+						src={modInstallLight}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the mod installation user-interface"
+						pictureAttributes={{ class: "dark:hidden" }}
+					/>
+					<Picture
+						src={modInstallDark}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the mod installation user-interface"
+						pictureAttributes={{ class: "hidden dark:block" }}
+					/>
+				</div>
+				<div class="rounded-xl overflow-hidden shadow-lg">
+					<Picture
+						src={modUpdateLight}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the mod updating user-interface"
+						pictureAttributes={{ class: "dark:hidden" }}
+					/>
+					<Picture
+						src={modUpdateDark}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the mod updating user-interface"
+						pictureAttributes={{ class: "hidden dark:block" }}
+					/>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<section>
+		<h2>Keywords</h2>
+		<ul
+			class="not-prose list-none flex flex-wrap gap-1 m-0 text-[0.85em] font-bold"
+		>
+			{
+				KEYWORDS.map((keyword) => (
+					<li class="rounded-full bg-[var(--primary-color)] text-white leading-[1.8em] px-[0.8em]">
+						{`#${keyword}`}
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</MainLayout>
+
+<script>
+	import { detectOS } from "../scripts/detectOS";
+
+	const detected = detectOS();
+	const platforms = ["linux", "macos", "windows"] as const;
+	const os = platforms.includes(detected as any) ? detected : "linux";
+
+	/* TODO: theres probably a better way to do this */
+	platforms.forEach((platform) => {
+		const light = document.getElementById(`hero-${platform}`);
+		const dark = document.getElementById(`hero-${platform}_dark`);
+
+		if (platform === os) {
+			light?.classList.remove("hidden");
+			dark?.classList.add("dark:block");
+		} else {
+			light?.remove();
+			dark?.remove();
+		}
+	});
+</script>
